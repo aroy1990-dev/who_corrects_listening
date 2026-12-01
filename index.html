@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening test</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d232b; --muted: #5d6773; --line: #dde1e6;
+    --accent: #2457c5; --accent-soft: #e6edfb; --ok: #1d7f4e; --warn: #a15c00; --warn-soft: #fff4e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --card: #1d2128; --text: #e6e9ed; --muted: #9aa4af; --line: #313741;
+      --accent: #7aa2f7; --accent-soft: #24304a; --ok: #5cc08a; --warn: #f0b35a; --warn-soft: #3a2f1c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 14px 80px; }
+  h1 { font-size: 1.4rem; margin: 4px 0 8px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 4px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  details.help { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  details.help summary { cursor: pointer; font-weight: 600; }
+  details.help ul { padding-left: 20px; margin: 6px 0; }
+  .rater { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+  .rater input { flex: 1 1 160px; }
+  input[type=text] { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+                     background: var(--card); color: var(--text); min-width: 0; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line);
+           background: var(--card); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 8px;
+         border-bottom: 1px solid var(--line); }
+  .progress { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+  .bar-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .warn { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line);
+          border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .card.done { border-left-color: var(--ok); }
+  .card.partial { border-left-color: var(--warn); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tag { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .player { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .player audio { flex: 1; min-width: 0; }
+  .q { margin-top: 12px; }
+  .q-label { font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opts label { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+                border: 1px solid var(--line); border-radius: 999px; cursor: pointer; user-select: none; }
+  .opts input { accent-color: var(--accent); margin: 0; }
+  .opts label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+  .chips button { padding: 5px 12px; border-radius: 999px; font-size: .92rem; }
+  .word { width: 100%; margin-top: 6px; }
+  .target { background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; margin-top: 12px; }
+  .notes { width: 100%; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Listening test</h1>
+  <details class="help" open>
+    <summary>Instructions</summary>
+    <ul>
+      <li>Type your rater ID (for example <b>rater_1</b>) and press <b>Start</b>. Use the same ID every time; your answers are saved in this browser under that ID.</li>
+      <li>Use headphones if you can. Each clip can be played as often as you like (<b>Replay</b> starts it from the beginning).</li>
+      <li><b>Opener present?</b> Listen to the very start of the clip. Is there a short filler sound or word, such as <i>uh</i>, <i>um</i>, <i>hmm</i>, <i>ah</i> or <i>oh</i>, before the main sentence? Choose <b>Unclear</b> if you cannot tell.</li>
+      <li><b>Word heard:</b> if you heard an opener, write what it sounded like. Tap a chip or type the exact word (e.g. <i>him</i>, <i>as</i>). Use <i>none</i> if there was nothing.</li>
+      <li><b>Part 2 only:</b> a target value is shown. Say whether the speaker clearly says that value.</li>
+      <li>When finished, press <b>Download CSV</b> (and/or JSON) and send the file back.</li>
+    </ul>
+  </details>
+
+  <div class="rater">
+    <input id="rater" type="text" placeholder="Rater ID, e.g. rater_1" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="start" class="primary">Start</button>
+  </div>
+  <p id="status" class="muted"></p>
+
+  <div id="app" class="hidden">
+    <div class="bar">
+      <div class="progress"><div id="prog"></div></div>
+      <div class="bar-row">
+        <span id="count" class="muted"></span>
+        <div class="group">
+          <button id="f-all" class="on">All</button>
+          <button id="f-open">Unanswered only</button>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span class="muted">Saved automatically in this browser.</span>
+        <div class="group">
+          <button id="dl-csv">Download CSV</button>
+          <button id="dl-json">Download JSON</button>
+        </div>
+      </div>
+      <div id="warn" class="warn hidden"></div>
+    </div>
+    <div id="clips"></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const STORE = "lqa_v1:";
+const PART_NOTES = {
+  2: "These clips also show a target value. Say whether the speaker clearly says it.",
+};
+const AUDIBLE = [["1", "Yes (1)"], ["unclear", "Unclear"], ["0", "No (0)"]];
+const OKH = [["1", "Matches (1)"], ["unclear", "Unclear"], ["0", "Does not match / missing (0)"]];
+const CHIPS = ["uh", "um", "hmm", "ah", "oh", "none", "other"];
+const FIELDS = ["rater_id", "blind_id", "part", "audible_opener_present", "heard_opener_word", "ok_human", "notes", "timestamp"];
+
+let manifest = [], rater = "", answers = {}, filter = "all";
+const $ = (id) => document.getElementById(id);
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else el.setAttribute(k, v);
+  }
+  for (const c of kids) if (c != null) el.append(c);
+  return el;
+}
+
+// Deterministic per-rater order: string hash -> mulberry32 PRNG -> Fisher-Yates.
+function seedFrom(s) {
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
+  return x >>> 0;
+}
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(arr, seedStr) {
+  const a = arr.slice(), r = rng(seedFrom(seedStr));
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+const blank = () => ({ audible_opener_present: "", heard_opener_word: "", ok_human: "", notes: "", timestamp: "" });
+const ans = (id) => answers[id] || (answers[id] = blank());
+
+function missing(clip) {
+  const a = ans(clip.blind_id), m = [];
+  if (!a.audible_opener_present) m.push("opener present");
+  if (a.audible_opener_present === "1" && !a.heard_opener_word.trim()) m.push("word heard");
+  if (clip.ask_ok_human && !a.ok_human) m.push("target match");
+  return m;
+}
+const isDone = (clip) => missing(clip).length === 0;
+const isTouched = (clip) => { const a = ans(clip.blind_id); return !!(a.audible_opener_present || a.heard_opener_word || a.ok_human || a.notes); };
+
+function save(clip) {
+  ans(clip.blind_id).timestamp = new Date().toISOString();
+  localStorage.setItem(STORE + rater, JSON.stringify(answers));
+  updateCard(clip);
+  updateProgress();
+}
+
+function radios(name, opts, value, onPick) {
+  return h("div", { class: "opts", role: "radiogroup" }, ...opts.map(([v, label]) => {
+    const input = h("input", { type: "radio", name, onchange: () => onPick(v) });
+    input.value = v;
+    input.checked = value === v;
+    return h("label", {}, input, label);
+  }));
+}
+
+function card(clip) {
+  const id = clip.blind_id, a = ans(id);
+  const audio = h("audio", { controls: "", preload: "none", src: clip.wav_path });
+  const replay = h("button", { type: "button", onclick: () => { audio.currentTime = 0; audio.play(); } }, "↻ Replay");
+
+  const word = h("input", { type: "text", class: "word", placeholder: "Type the exact word you heard",
+                            autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+  word.value = a.heard_opener_word;
+  const chipBtns = CHIPS.map((c) => h("button", { type: "button", "data-chip": c, onclick: () => {
+    if (c === "other") { word.value = ""; word.focus(); } else word.value = c;
+    a.heard_opener_word = word.value; markChips(); save(clip);
+  } }, c));
+  const markChips = () => chipBtns.forEach((b) => b.classList.toggle("on", b.dataset.chip === word.value.trim().toLowerCase()));
+  word.addEventListener("input", () => { a.heard_opener_word = word.value; markChips(); save(clip); });
+  markChips();
+
+  const notes = h("input", { type: "text", class: "notes", placeholder: "Notes (optional)" });
+  notes.value = a.notes;
+  notes.addEventListener("input", () => { a.notes = notes.value; save(clip); });
+
+  const el = h("section", { class: "card", id: "card-" + id },
+    h("div", { class: "card-head" }, h("strong", {}, "Clip " + id), h("span", { class: "tag" }, "Part " + clip.part)),
+    h("div", { class: "player" }, audio, replay),
+    h("div", { class: "q" }, h("div", { class: "q-label" }, "Is there an audible opener at the start?"),
+      radios("aud_" + id, AUDIBLE, a.audible_opener_present, (v) => { a.audible_opener_present = v; save(clip); })),
+    h("div", { class: "q" }, h("div", { class: "q-label" }, "Opener word heard"),
+      h("div", { class: "opts chips" }, ...chipBtns), word),
+    clip.ask_ok_human ? h("div", { class: "target" },
+      h("div", { class: "q-label" }, "Target booking slot value: “" + clip.target_value + "”"),
+      h("div", { class: "muted" }, "Does the speaker clearly say this value?"),
+      radios("ok_" + id, OKH, a.ok_human, (v) => { a.ok_human = v; save(clip); })) : null,
+    h("div", { class: "q" }, notes));
+  return el;
+}
+
+function updateCard(clip) {
+  const el = $("card-" + clip.blind_id);
+  if (!el) return;
+  const done = isDone(clip);
+  el.classList.toggle("done", done);
+  el.classList.toggle("partial", !done && isTouched(clip));
+}
+
+function updateProgress() {
+  const n = manifest.filter(isDone).length;
+  $("prog").style.width = (100 * n / manifest.length) + "%";
+  $("count").textContent = `${n} / ${manifest.length} completed`;
+  if (n === manifest.length) $("warn").classList.add("hidden");
+}
+
+function render() {
+  const root = $("clips");
+  root.replaceChildren();
+  const parts = [...new Set(manifest.map((c) => c.part))].sort((x, y) => x - y);
+  for (const p of parts) {
+    const clips = shuffled(manifest.filter((c) => c.part === p), rater + "|part" + p)
+      .filter((c) => filter === "all" || !isDone(c));
+    if (!clips.length) continue;
+    root.append(h("h2", {}, `Part ${p}`));
+    if (PART_NOTES[p]) root.append(h("p", { class: "muted" }, PART_NOTES[p]));
+    for (const c of clips) { root.append(card(c)); updateCard(c); }
+  }
+  if (!root.children.length) root.append(h("p", { class: "muted" }, "Nothing left to answer. Download your results."));
+  updateProgress();
+}
+
+function setFilter(f) {
+  filter = f;
+  $("f-all").classList.toggle("on", f === "all");
+  $("f-open").classList.toggle("on", f === "open");
+  render();
+}
+
+function start() {
+  const id = $("rater").value.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9_\-.]/g, "");
+  if (!id) { $("status").textContent = "Please type a rater ID first."; return; }
+  if (!manifest.length) { $("status").textContent = "Still loading clips, try again in a moment."; return; }
+  $("rater").value = rater = id;
+  localStorage.setItem("lqa_last_rater", id);
+  try { answers = JSON.parse(localStorage.getItem(STORE + id)) || {}; } catch { answers = {}; }
+  $("status").textContent = `Rating as ${id}.`;
+  $("app").classList.remove("hidden");
+  setFilter("all");
+}
+
+function rows() {
+  return manifest.map((c) => {
+    const a = ans(c.blind_id);
+    return { rater_id: rater, blind_id: c.blind_id, part: c.part,
+             audible_opener_present: a.audible_opener_present, heard_opener_word: a.heard_opener_word.trim(),
+             ok_human: c.ask_ok_human ? a.ok_human : "", notes: a.notes.trim(), timestamp: a.timestamp };
+  });
+}
+
+function download(kind) {
+  const todo = manifest.filter((c) => !isDone(c));
+  const w = $("warn");
+  if (todo.length) {
+    w.textContent = `${todo.length} clip(s) still incomplete: ` + todo.slice(0, 12).map((c) => `${c.blind_id} (${missing(c).join(", ")})`).join("; ")
+      + (todo.length > 12 ? "; …" : "") + ". Use “Unanswered only” to find them.";
+    w.classList.remove("hidden");
+    if (!confirm(`${todo.length} clip(s) are incomplete. Download anyway?`)) return;
+  }
+  let text, type;
+  if (kind === "csv") {
+    const esc = (v) => { v = String(v ?? ""); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    text = [FIELDS.join(","), ...rows().map((r) => FIELDS.map((f) => esc(r[f])).join(","))].join("\n") + "\n";
+    type = "text/csv";
+  } else {
+    text = JSON.stringify(rows(), null, 1);
+    type = "application/json";
+  }
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = h("a", { href: url, download: `listening_${rater}.${kind}` });
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Only one clip plays at a time.
+document.addEventListener("play", (e) => {
+  document.querySelectorAll("audio").forEach((a) => { if (a !== e.target) a.pause(); });
+}, true);
+
+$("start").addEventListener("click", start);
+$("rater").addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+$("f-all").addEventListener("click", () => setFilter("all"));
+$("f-open").addEventListener("click", () => setFilter("open"));
+$("dl-csv").addEventListener("click", () => download("csv"));
+$("dl-json").addEventListener("click", () => download("json"));
+
+fetch("manifest.json")
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((m) => {
+    manifest = m;
+    const last = localStorage.getItem("lqa_last_rater");
+    if (last) { $("rater").value = last; start(); }
+  })
+  .catch(() => {
+    $("status").textContent = "Could not load manifest.json. Open this page through a web server (e.g. GitHub Pages or `python -m http.server`), not as a local file.";
+  });
+</script>
+</body>
+</html>
